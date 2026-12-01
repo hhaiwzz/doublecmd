@@ -37,7 +37,8 @@ mkdir "%QT6PAS_OUT%" 2> NUL
 
 pushd "%QT6PAS_TMP%"
 "%QT6_DIR%\bin\qmake.exe" "CONFIG+=release" "DESTDIR=%QT6PAS_OUT%" "%QT6PAS_SRC%\Qt6Pas.pro" || goto :error
-mingw32-make || goto :error
+rem Compile several files at the same time, one per CPU core
+mingw32-make -j%NUMBER_OF_PROCESSORS% || goto :error
 popd
 
 rmdir /S /Q "%QT6PAS_TMP%"
