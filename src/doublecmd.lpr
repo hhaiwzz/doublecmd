@@ -7,9 +7,6 @@ program doublecmd;
 uses
   {$IFDEF MSWINDOWS}
   uElevation,
-  {$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
-  uDarkStyle,
-  {$ENDIF}
   {$ENDIF}
   {$IFDEF UNIX}
   {$IFNDEF HEAPTRC}
@@ -39,6 +36,14 @@ uses
   {$ENDIF}
   uSystem,
   Interfaces,
+  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
+  // Must come after Interfaces: uDarkStyle loads uGlobsPaths, which sets
+  // the application name to "doublecmd". If that runs before the LCL
+  // creates Application, Application resets the name to the title
+  // "Double Commander", which is not a valid XML element name, and
+  // creating the config file fails with EDOMError.
+  uDarkStyle,
+  {$ENDIF}
   uMoveConfig,
   uEarlyConfig,
   DCConvertEncoding,
