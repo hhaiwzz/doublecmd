@@ -899,6 +899,9 @@ resourcestring
 
   rsCmdCategoryListInOrder='All;Active Panel;Left Panel;Right Panel;File Operations;Configuration;Network;Miscellaneous;Parallel Port;Print;Mark;Security;Clipboard;FTP;Navigation;Help;Window;Command Line;Tools;View;User;Tabs;Sorting;Log';
   rsCmdKindOfSort='Legacy sorted;A-Z sorted';
+  rsCmdPaletteTitle = 'Command Palette';
+  rsCmdPaletteSearchHint = 'Type a command name, for example "sync"';
+  rsCmdPaletteNoMatch = 'No matching commands';
   rsMsgThisIsNowInClipboard = '"%s" is now in the clipboard';
   rsSimpleWordAll = 'All';
   rsSimpleWordCommand = 'Command';

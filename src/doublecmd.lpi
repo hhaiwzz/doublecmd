@@ -2227,6 +2227,11 @@ end;"/>
         <IsPartOfProject Value="True"/>
         <UnitName Value="uFlatViewListOperation"/>
       </Unit>
+      <Unit>
+        <Filename Value="fcommandpalette.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="fCommandPalette"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

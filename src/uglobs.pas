@@ -180,7 +180,8 @@ procedure SetGlob1KBase(const value: UInt64);
 
 const
   { Default hotkey list version number }
-  hkVersion = 73;
+  hkVersion = 74;
+  // 74 - In "Main" context, added "Ctrl+Shift+P" ("Shift+Cmd+P" on macOS) for "cm_CommandPalette".
   // 72 - In "Viewer" and "Editor" context, for macOS, added:
   //      "Cmd+G" for Find Next
   //      "Cmd+L" for Goto Line
@@ -1327,6 +1328,7 @@ begin
       end;
 
       AddIfNotExists(VK_K, [ssModifier], 'cm_MapNetworkDrive');
+      AddIfNotExists(VK_P, [ssModifier, ssShift], 'cm_CommandPalette');
     end;
 
   HMControl := HMForm.Controls.FindOrCreate('Files Panel');
