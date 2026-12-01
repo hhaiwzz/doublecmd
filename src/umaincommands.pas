@@ -350,6 +350,7 @@ type
    procedure cm_CopyPathOfFilesToClip(const Params: array of string);
    procedure cm_CopyPathNoSepOfFilesToClip(const Params: array of string);
    procedure cm_DoAnyCmCommand(const Params: array of string);
+   procedure cm_CommandPalette(const {%H-}Params: array of string);
    procedure cm_SetAllTabsOptionNormal(const Params: array of string);
    procedure cm_SetAllTabsOptionPathLocked(const Params: array of string);
    procedure cm_SetAllTabsOptionPathResets(const Params: array of string);
@@ -412,7 +413,7 @@ uses fOptionsPluginsBase, fOptionsPluginsDSX, fOptionsPluginsWCX,
      fViewOperations, uVfsModule, uMultiListFileSource, uExceptions, uFileProcs,
      DCOSUtils, DCStrUtils, DCBasicTypes, uFileSourceCopyOperation, fSyncDirsDlg,
      uHotDir, DCXmlConfig, dmCommonData, fOptionsFrame, foptionsDirectoryHotlist,
-     fMainCommandsDlg, uConnectionManager, fOptionsFavoriteTabs, fTreeViewMenu,
+     fMainCommandsDlg, fCommandPalette, uConnectionManager, fOptionsFavoriteTabs, fTreeViewMenu,
      uArchiveFileSource, fOptionsHotKeys, fBenchmark, uAdministrator, uWcxArchiveFileSource,
      uColumnsFileView, uTypes,
      uStashFileSource, uStashFilesBackend,
@@ -4830,6 +4831,18 @@ begin
   begin
     gLastDoAnyCommand := CommandReturnedToExecute;
     frmMain.Commands.Commands.ExecuteCommand(CommandReturnedToExecute, []);
+  end;
+end;
+
+{ TMainCommands.cm_CommandPalette }
+procedure TMainCommands.cm_CommandPalette(const Params: array of string);
+var
+  CommandToExecute: String;
+begin
+  if ShowCommandPalette(gLastDoAnyCommand, CommandToExecute) then
+  begin
+    gLastDoAnyCommand := CommandToExecute;
+    frmMain.Commands.Commands.ExecuteCommand(CommandToExecute, []);
   end;
 end;
 

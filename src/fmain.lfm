@@ -1251,6 +1251,9 @@ object frmMain: TfrmMain
       object mnuDoAnyCmCommand: TMenuItem
         Action = actDoAnyCmCommand
       end
+      object mnuCommandPalette: TMenuItem
+        Action = actCommandPalette
+      end
       object miLine9: TMenuItem
         Caption = '-'
       end
@@ -2560,6 +2563,13 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Execute &internal command...'
       Hint = 'Select any command and execute it'
+      OnExecute = actExecute
+    end
+    object actCommandPalette: TAction
+      Tag = 18
+      Category = 'Tools'
+      Caption = 'Command &palette...'
+      Hint = 'Find a command by typing a few letters and run it'
       OnExecute = actExecute
     end
     object actSetFileProperties: TAction

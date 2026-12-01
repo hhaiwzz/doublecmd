@@ -126,6 +126,7 @@ type
     actCopyPathOfFilesToClip: TAction;
     actCopyPathNoSepOfFilesToClip: TAction;
     actDoAnyCmCommand: TAction;
+    actCommandPalette: TAction;
     actCloseDuplicateTabs: TAction;
     actCopyAllTabsToOpposite: TAction;
     actConfigTreeViewMenus: TAction;
@@ -257,6 +258,7 @@ type
     lblCommandPath: TLabel;
     mnuOpenStash: TMenuItem;
     mnuDoAnyCmCommand: TMenuItem;
+    mnuCommandPalette: TMenuItem;
     miConfigArchivers: TMenuItem;
     mnuConfigSavePos: TMenuItem;
     mnuConfigSaveSettings: TMenuItem;
