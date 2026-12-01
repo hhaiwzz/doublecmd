@@ -226,7 +226,7 @@ implementation
 uses
   LCLProc, Buttons, Clipbrd, DCStrUtils, uLng, uGlobs, uPixmapManager, uDebug,
   DCClassesUtf8, dmCommonData, uDCUtils, math, fMain, fOptions, uClipboard,
-  uOrderedFileView, uShowMsg,
+  uOrderedFileView, uShowMsg, KASStyle,
   uFileSourceProperty,
   uKeyboard,
   uFileFunctions,
@@ -1565,11 +1565,19 @@ var
   //------------------------------------------------------
   var
     targetWidth: Integer;
+    IconIndent: Integer;
   begin
+    // Keep the icon away from the round end of the cursor bar
+    if gRoundedStyle then
+      IconIndent:= CELL_PADDING + 4
+    else begin
+      IconIndent:= CELL_PADDING;
+    end;
+
     if (gShowIcons <> sim_none) then
     begin
       // center icon vertically
-      params.iconRect.Left:= aRect.Left + CELL_PADDING;
+      params.iconRect.Left:= aRect.Left + IconIndent;
       params.iconRect.Top:= aRect.Top + (aRect.Height - gIconsSize) div 2;
       params.iconRect.Width:= gIconsSize;
       params.iconRect.Height:= gIconsSize;
@@ -1603,12 +1611,12 @@ var
     if gCutTextToColWidth then
     begin
       targetWidth:= (aRect.Width) - 2*CELL_PADDING;
-      if (gShowIcons <> sim_none) then targetWidth:= targetWidth - gIconsSize - 2;
+      if (gShowIcons <> sim_none) then targetWidth:= targetWidth - gIconsSize - 2 - (IconIndent - CELL_PADDING);
       s:= FitFileName(s, Canvas, AFile.FSFile, targetWidth);
     end;
 
     if (gShowIcons <> sim_none) then
-      Canvas.TextOut(aRect.Left + CELL_PADDING + gIconsSize + 2, iTextTop, s)
+      Canvas.TextOut(aRect.Left + IconIndent + gIconsSize + 2, iTextTop, s)
     else
       Canvas.TextOut(aRect.Left + CELL_PADDING, iTextTop, s);
   end; //of DrawIconCell
@@ -1657,6 +1665,8 @@ var
     BackgroundColor: TColor;
     IsCursor: Boolean;
     IsCursorInactive: Boolean;
+    RowBackground: TColor;
+    RoundEnds: TRoundEnds;
   //---------------------
   begin
     SetCanvasColumnFont(ACol);
@@ -1718,6 +1728,12 @@ var
 
     BackgroundColor := ColumnsOwnDim(BackgroundColor);
 
+    // Background of a normal row, used around round selection bars
+    if odd(ARow) then
+      RowBackground := ColumnsOwnDim(ColumnsSet.GetColumnBackground(ACol))
+    else
+      RowBackground := ColumnsOwnDim(ColumnsSet.GetColumnBackground2(ACol));
+
     if AFile.RecentlyUpdatedPct <> 0 then
     begin
       if ColorIsLight(BackgroundColor) then
@@ -1732,8 +1748,18 @@ var
     end;
 
     // Draw background.
-    Canvas.Brush.Color := BackgroundColor;
-    Canvas.FillRect(aRect);
+    if gRoundedStyle and (BackgroundColor <> RowBackground) then
+    begin
+      // Cursor and selection as a bar with round ends
+      RoundEnds := [];
+      if ACol = 0 then Include(RoundEnds, reLeft);
+      if ACol = ColCount - 1 then Include(RoundEnds, reRight);
+      DrawRoundedBar(Canvas, aRect, BackgroundColor, RowBackground, RoundEnds);
+    end
+    else begin
+      Canvas.Brush.Color := BackgroundColor;
+      Canvas.FillRect(aRect);
+    end;
     Canvas.Font.Color := TextColor;
     Canvas.Brush.Style := bsClear;
   end;// of PrepareColors;

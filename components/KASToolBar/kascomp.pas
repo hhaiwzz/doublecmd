@@ -10,7 +10,7 @@ interface
 uses
   KASToolBar, KASProgressBar, KASPathEdit, KASToolItems, KASComboBox, 
   KASCDEdit, KASStatusBar, KASToolPanel, KASButton, KASButtonPanel, 
-  KASComCtrls, KASControls, LazarusPackageIntf;
+  KASComCtrls, KASControls, KASStyle, LazarusPackageIntf;
 
 implementation
 

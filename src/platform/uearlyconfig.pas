@@ -15,6 +15,10 @@ var
 {$IFDEF DARKWIN}
   gAppMode: Integer = 1;
 {$ENDIF}
+{$IFDEF LCLQT6}
+  // Interface style: 0 = default (native Qt style), 1 = pixel
+  gInterfaceStyle: Integer = 0;
+{$ENDIF}
 {$IFDEF DARWIN}
   gModernUI: Boolean = True;
   gSplashForm: Boolean = False;
@@ -64,6 +68,9 @@ begin
 {$IFDEF DARKWIN}
       gAppMode:= StrToIntDef(Values['DarkMode'], gAppMode);
 {$ENDIF}
+{$IFDEF LCLQT6}
+      gInterfaceStyle:= StrToIntDef(Values['InterfaceStyle'], gInterfaceStyle);
+{$ENDIF}
 {$IFDEF DARWIN}
       gModernUI:= StrToBoolDef(Values['ModernUI'], gModernUI);
 {$ENDIF}
@@ -84,6 +91,9 @@ begin
     Add('SplashForm' + NameValueSeparator + BoolToStr(gSplashForm));
 {$IFDEF DARKWIN}
     AddPair('DarkMode', IntToStr(gAppMode));
+{$ENDIF}
+{$IFDEF LCLQT6}
+    AddPair('InterfaceStyle', IntToStr(gInterfaceStyle));
 {$ENDIF}
 {$IFDEF DARWIN}
     AddPair('ModernUI', BoolToStr(gModernUI,True));

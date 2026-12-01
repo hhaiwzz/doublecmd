@@ -1,7 +1,7 @@
 {
   Double Commander
   -------------------------------------------------------------------------
-  Dark mode support unit (Windows 10 + Qt5).
+  Dark mode support unit (Windows 10 + Qt5/Qt6).
 
   Copyright (C) 2019-2021 Richard Yu
   Copyright (C) 2019-2022 Alexander Koblov (alexx2000@mail.ru)
@@ -39,7 +39,7 @@ var
   g_darkModeEnabled: bool = false;
   g_darkModeSupported: bool = false;
 
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
 procedure ApplyDarkStyle;
 {$ENDIF}
 
@@ -52,6 +52,8 @@ uses
   UxTheme, JwaWinUser, FileInfo, uEarlyConfig
 {$IF DEFINED(LCLQT5)}
   , Qt5
+{$ELSEIF DEFINED(LCLQT6)}
+  , Qt6
 {$ENDIF}
   ;
 
@@ -136,7 +138,7 @@ begin
   end;
 end;
 
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
 procedure ApplyDarkStyle;
 const
   StyleName: WideString = 'Fusion';
@@ -151,6 +153,24 @@ var
   end;
 
 begin
+{$IF DEFINED(LCLQT6)}
+  // Qt6 follows the Windows light/dark setting by itself, and its native
+  // "windows11" style already has a dark look. So when Double Commander
+  // uses the same mode as Windows ("Auto"), keep the native style.
+  // Only when the user forces a mode that differs from Windows we switch
+  // to the Fusion style with our own palette.
+  if (not g_darkModeSupported) or (gAppMode = Ord(pamAllowDark)) then Exit;
+  if g_darkModeEnabled = _ShouldAppsUseDarkMode() then Exit;
+  if not g_darkModeEnabled then
+  begin
+    QApplication_setStyle(QStyleFactory_create(@StyleName));
+    APalette:= QPalette_Create();
+    QStyle_standardPalette(QApplication_style(), APalette);
+    QApplication_setPalette(APalette);
+    QPalette_destroy(APalette);
+    Exit;
+  end;
+{$ENDIF}
   g_darkModeEnabled:= True;
 
   QApplication_setStyle(QStyleFactory_create(@StyleName));
@@ -181,6 +201,9 @@ begin
   QPalette_setColor(APalette, QPaletteDisabled, QPaletteHighlightedText, QColor(127, 127, 127));
 
   QApplication_setPalette(APalette);
+{$IF DEFINED(LCLQT6)}
+  QPalette_destroy(APalette);
+{$ENDIF}
 end;
 {$ENDIF}
 

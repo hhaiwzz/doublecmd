@@ -39,6 +39,10 @@ if "%CPU_TARGET%" == "" (
   )
 )
 
+rem Use the Qt6 widgetset for the 64-bit build (Qt6 has no 32-bit Windows version)
+rem To build with the Win32 widgetset instead, run: set LCL_PLATFORM=win32
+if "%LCL_PLATFORM%" == "" if "%CPU_TARGET%" == "x86_64" set LCL_PLATFORM=qt6
+
 rem Prepare needed variables
 if "%CPU_TARGET%" == "i386" (
   set CPU_ARCH=x86
@@ -49,7 +53,9 @@ if "%CPU_TARGET%" == "i386" (
 )
 
 rem Save revision number
-set OUT=..\units\%CPU_TARGET%-%OS_TARGET%-win32
+set DC_WS=%LCL_PLATFORM%
+if "%DC_WS%" == "" set DC_WS=win32
+set OUT=..\units\%CPU_TARGET%-%OS_TARGET%-%DC_WS%
 call ..\src\platform\git2revisioninc.exe.cmd %OUT%
 copy %OUT%\dcrevision.inc %BUILD_DC_TMP_DIR%\units\
 

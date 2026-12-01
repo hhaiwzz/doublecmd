@@ -7,9 +7,6 @@ program doublecmd;
 uses
   {$IFDEF MSWINDOWS}
   uElevation,
-  {$IFDEF LCLQT5}
-  uDarkStyle,
-  {$ENDIF}
   {$ENDIF}
   {$IFDEF UNIX}
   {$IFNDEF HEAPTRC}
@@ -39,6 +36,14 @@ uses
   {$ENDIF}
   uSystem,
   Interfaces,
+  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
+  // Must come after Interfaces: uDarkStyle loads uGlobsPaths, which sets
+  // the application name to "doublecmd". If that runs before the LCL
+  // creates Application, Application resets the name to the title
+  // "Double Commander", which is not a valid XML element name, and
+  // creating the config file fails with EDOMError.
+  uDarkStyle,
+  {$ENDIF}
   uMoveConfig,
   uEarlyConfig,
   DCConvertEncoding,
@@ -49,8 +54,11 @@ uses
   uWin32WidgetSetDark,
   {$ENDIF}
   {$IFDEF LCLQT6}
+  {$IFDEF UNIX}
   uQtWSControls,
+  {$ENDIF}
   uQtWSMenus,
+  uQtStyle,
   {$IFNDEF LCL_VER_499}
   uQtWSButtons,
   {$ENDIF}
@@ -166,8 +174,13 @@ begin
   // which is called by Application.Initialize.
   uKeyboard.InitializeKeyboard;
 
-{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(DARKWIN))}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6) or DEFINED(DARKWIN))}
   ApplyDarkStyle;
+{$ENDIF}
+
+{$IF DEFINED(LCLQT6)}
+  // Optional look chosen by the user (Options > Colors > Interface style)
+  ApplyInterfaceStyle(gInterfaceStyle);
 {$ENDIF}
 
 {$IF DEFINED(darwin)}

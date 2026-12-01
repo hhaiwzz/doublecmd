@@ -98,6 +98,42 @@ jobs:
     - name: Restore timestamps
       uses: chetan/git-restore-mtime-action@v2
 
+    # The 64-bit Windows build uses the Qt6 widgetset.
+    # Qt6Pas (the Pascal bindings) is made for MinGW, so use the MinGW build of Qt.
+    - name: Install Qt6
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.8.3'
+        arch: 'win64_mingw'
+        tools: 'tools_mingw1310'
+        cache: true
+
+    - name: Add MinGW to PATH
+      shell: bash
+      run: echo "$IQTA_TOOLS/mingw1310_64/bin" >> "$GITHUB_PATH"
+
+    # Qt6Pas6.dll takes long to build, so keep it between runs.
+    # A new Qt version or a change to the build script makes a new one.
+    - name: Restore Qt6Pas.dll from cache
+      id: qt6pas-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: install/windows/lib/x86_64/Qt6Pas6.dll
+        key: qt6pas-win64-mingw-qt6.8.3-${{ hashFiles('install/windows/qt6/build-qt6pas.bat') }}
+
+    - name: Build Qt6Pas.dll
+      if: steps.qt6pas-cache.outputs.cache-hit != 'true'
+      shell: cmd
+      run: install\windows\qt6\build-qt6pas.bat
+
+    # Save right away, so the DLL is kept even if a later step fails
+    - name: Save Qt6Pas.dll to cache
+      if: steps.qt6pas-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: install/windows/lib/x86_64/Qt6Pas6.dll
+        key: ${{ steps.qt6pas-cache.outputs.cache-primary-key }}
+
     - name: Build packages
       run: ./.github/scripts/create_snapshot.bat
 
