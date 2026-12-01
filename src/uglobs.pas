@@ -517,6 +517,9 @@ var
   gHashBlockSize : Integer;
   gUseMmapInSearch : Boolean;
   gPartialNameSearch: Boolean;
+  gSearchWithExternalTools: Boolean; // Use fd and ripgrep in "Find files"
+  gSearchFdPath: String;             // Empty = look in PATH
+  gSearchRipgrepPath: String;        // Empty = look in PATH
   gInitiallyClearFileMask : Boolean;
   gNewSearchClearFiltersAction : TFiltersOnNewSearch;
   gShowMenuBarInFindFiles : Boolean;
@@ -2087,6 +2090,9 @@ begin
   gHashBlockSize := 8388608;
   gUseMmapInSearch := False;
   gPartialNameSearch := True;
+  gSearchWithExternalTools := False;
+  gSearchFdPath := EmptyStr;
+  gSearchRipgrepPath := EmptyStr;
   gInitiallyClearFileMask := True;
   gNewSearchClearFiltersAction := fonsKeep;
   gShowMenuBarInFindFiles := True;
@@ -3083,6 +3089,9 @@ begin
       gHashBlockSize := GetValue(Node, 'HashBufferSize', gHashBlockSize);
       gUseMmapInSearch := GetValue(Node, 'UseMmapInSearch', gUseMmapInSearch);
       gPartialNameSearch := GetValue(Node, 'PartialNameSearch', gPartialNameSearch);
+      gSearchWithExternalTools := GetValue(Node, 'SearchWithExternalTools', gSearchWithExternalTools);
+      gSearchFdPath := GetValue(Node, 'SearchFdPath', gSearchFdPath);
+      gSearchRipgrepPath := GetValue(Node, 'SearchRipgrepPath', gSearchRipgrepPath);
       gInitiallyClearFileMask := GetValue(Node, 'InitiallyClearFileMask', gInitiallyClearFileMask);
       gNewSearchClearFiltersAction := TFiltersOnNewSearch(GetValue(Node, 'NewSearchClearFiltersAction', integer(gNewSearchClearFiltersAction)));
       gShowMenuBarInFindFiles := GetValue(Node, 'ShowMenuBarInFindFiles', gShowMenuBarInFindFiles);
@@ -3790,6 +3799,9 @@ begin
     SetValue(Node, 'HashBufferSize', gHashBlockSize);
     SetValue(Node, 'UseMmapInSearch', gUseMmapInSearch);
     SetValue(Node, 'PartialNameSearch', gPartialNameSearch);
+    SetValue(Node, 'SearchWithExternalTools', gSearchWithExternalTools);
+    SetValue(Node, 'SearchFdPath', gSearchFdPath);
+    SetValue(Node, 'SearchRipgrepPath', gSearchRipgrepPath);
     SetValue(Node, 'InitiallyClearFileMask', gInitiallyClearFileMask);
     SetValue(Node, 'NewSearchClearFiltersAction', integer(gNewSearchClearFiltersAction));
     SetValue(Node, 'ShowMenuBarInFindFiles', gShowMenuBarInFindFiles);

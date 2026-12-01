@@ -29,7 +29,7 @@ interface
 
 uses
   Classes, SysUtils, Contnrs, DCStringHashListUtf8, uFindFiles, uFindEx,
-  uFindByrMr, uMasks, uRegExpr, uRegExprW, uWcxModule;
+  uFindByrMr, uMasks, uRegExpr, uRegExprW, uWcxModule, uFindExternal;
 
 type
 
@@ -88,6 +88,14 @@ type
     FFoundIndex: IntPtr;
     FDuplicateIndex: Integer;
     FDuplicates: TStringHashListUtf8;
+
+    FStartPaths: TStringArray;     // Start folders, used with fd and ripgrep
+    FTextCheckedByTool: Boolean;   // ripgrep has already checked the text
+
+    function CanUseRipgrep(out RgEncoding: String): Boolean;
+    function SearchWithExternalTool: Boolean;
+    function CheckParentDirectories(const Folder: String): Boolean;
+    procedure ExternalFileFound(const FileName: String);
 
     function GetTimeOfScan:TTime;
     procedure FindInArchive(const FileName: String);
@@ -302,9 +310,13 @@ begin
     else if not Assigned(FSelectedFiles) or (FSelectedFiles.Count = 0) then
     begin
       // Normal search (all directories).
-      for sPath in SplitPath(FSearchTemplate.StartPath) do
+      // Try fd/ripgrep first, they are much faster on big folders.
+      if not (gSearchWithExternalTools and SearchWithExternalTool) then
       begin
-        WalkAdr(ExcludeBackPathDelimiter(sPath));
+        for sPath in SplitPath(FSearchTemplate.StartPath) do
+        begin
+          WalkAdr(ExcludeBackPathDelimiter(sPath));
+        end;
       end;
     end
     else
@@ -940,6 +952,8 @@ begin
       if FPS_ISDIR(sr.Attr) or (sr.Size = 0) then
         Exit(False);
 
+      // When ripgrep made the list, it has already checked the text
+      if not FTextCheckedByTool then
       try
         Result := FindInFile(IncludeTrailingBackslash(Folder) + sr.Name, CaseSensitive, TextRegExp);
 
@@ -1046,6 +1060,183 @@ end;
 function TFindThread.IsAborting: Boolean;
 begin
   Result := Terminated;
+end;
+
+function TFindThread.CanUseRipgrep(out RgEncoding: String): Boolean;
+var
+  AEncoding: String;
+begin
+  RgEncoding:= EmptyStr;
+  with FSearchTemplate do
+  begin
+    // These options need the built-in text search
+    if HexValue or IsReplaceText or OfficeXML or FindInArchives then
+      Exit(False);
+    // Only one encoding
+    if Pos('|', TextEncoding) > 0 then
+      Exit(False);
+
+    AEncoding:= NormalizeEncoding(TextEncoding);
+    if (AEncoding = EncodingDefault) or (AEncoding = '') then
+      AEncoding:= GetDefaultTextEncoding;
+
+    if not RipgrepEncodingName(AEncoding, RgEncoding) then
+      Exit(False);
+    // UTF-8 is the ripgrep default. Without an explicit encoding ripgrep
+    // also finds text in UTF-16 files that start with a BOM.
+    if RgEncoding = 'utf-8' then
+      RgEncoding:= EmptyStr;
+  end;
+  Result:= True;
+end;
+
+{ Runs fd (search by name) or ripgrep (search by text).
+  Returns False if no tool could be used, then the built-in search runs. }
+function TFindThread.SearchWithExternalTool: Boolean;
+var
+  I: Integer;
+  sPath: String;
+  Args: TStringList;
+  RgEncoding: String;
+  ExeName: String = '';
+  ToolFailed: Boolean;
+  Tool: TSearchToolKind = stkNone;
+  Params: TExternalSearchParams;
+  RunResult: TExternalRunResult;
+begin
+  Result:= False;
+  FTextCheckedByTool:= False;
+
+  // Text search: ripgrep. File name search: fd.
+  // If ripgrep can not be used for this text search, fd still lists
+  // the files faster and the built-in code searches the text.
+  if FSearchTemplate.IsFindText and CanUseRipgrep(RgEncoding) then
+  begin
+    ExeName:= LocateExternalTool(stkRipgrep, mbExpandFileName(gSearchRipgrepPath));
+    if Length(ExeName) > 0 then Tool:= stkRipgrep;
+  end;
+  if Tool = stkNone then
+  begin
+    ExeName:= LocateExternalTool(stkFd, mbExpandFileName(gSearchFdPath));
+    if Length(ExeName) > 0 then Tool:= stkFd;
+  end;
+  if Tool = stkNone then Exit;
+
+  FStartPaths:= nil;
+  for sPath in SplitPath(FSearchTemplate.StartPath) do
+  begin
+    SetLength(FStartPaths, Length(FStartPaths) + 1);
+    FStartPaths[High(FStartPaths)]:= ExcludeBackPathDelimiter(sPath);
+  end;
+  if Length(FStartPaths) = 0 then Exit;
+
+  Params:= Default(TExternalSearchParams);
+  Params.StartPaths:= FStartPaths;
+  Params.FilesMasks:= FFileChecks.FilesMasks;
+  Params.MasksAreRegExp:= FFileChecks.RegExp;
+  Params.ExcludeDirectories:= FFileChecks.ExcludeDirectories;
+  Params.FollowSymLinks:= FSearchTemplate.FollowSymLinks;
+  // Double Commander depth 0 = only the start folder = tool depth 1
+  if FSearchTemplate.SearchDepth < MaxInt then
+    Params.MaxDepth:= FSearchTemplate.SearchDepth + 1
+  else
+    Params.MaxDepth:= -1;
+
+  if Tool = stkRipgrep then
+  begin
+    Params.FindText:= FSearchTemplate.FindText;
+    Params.CaseSensitive:= FSearchTemplate.CaseSensitive;
+    Params.TextRegExp:= FSearchTemplate.TextRegExp;
+    Params.NotContainingText:= FSearchTemplate.NotContainingText;
+    Params.TextEncoding:= RgEncoding;
+  end;
+
+  Args:= TStringList.Create;
+  try
+    if Tool = stkRipgrep then
+      BuildRipgrepArguments(Params, Args)
+    else
+      BuildFdArguments(Params, Args);
+
+    FTextCheckedByTool:= (Tool = stkRipgrep);
+    FCurrentDir:= FStartPaths[0];
+
+    RunResult:= RunExternalTool(ExeName, Args, @ExternalFileFound, @IsAborting);
+  finally
+    Args.Free;
+  end;
+
+  // ripgrep: 0 = found, 1 = nothing found, 2 = error
+  // fd:      0 = OK, other = error
+  if Tool = stkRipgrep then
+    ToolFailed:= RunResult.ExitCode >= 2
+  else
+    ToolFailed:= RunResult.ExitCode <> 0;
+
+  // Could not start, or failed before it found anything
+  // (for example a regular expression that ripgrep does not understand):
+  // use the built-in search instead.
+  if (not RunResult.Started) or
+     ((not RunResult.Aborted) and ToolFailed and (RunResult.FoundCount = 0)) then
+  begin
+    FTextCheckedByTool:= False;
+    if (log_errors in gLogOptions) then
+    begin
+      logWrite(Self, rsMsgLogError + ExtractFileName(ExeName) + ': ' +
+               Trim(RunResult.ErrorText), lmtError);
+    end;
+    Exit(False);
+  end;
+
+  FTextCheckedByTool:= False;
+  Result:= True;
+end;
+
+{ fd and ripgrep only skip folders with simple names from "Exclude
+  subdirectories". Here the full Double Commander rules are checked
+  for every folder between the start folder and the found file. }
+function TFindThread.CheckParentDirectories(const Folder: String): Boolean;
+var
+  ARoot: String;
+  AName: String;
+  ACurrent: String;
+  ARelative: String;
+begin
+  for ARoot in FStartPaths do
+  begin
+    if mbCompareFileNames(Copy(IncludeTrailingPathDelimiter(Folder), 1,
+                               Length(IncludeTrailingPathDelimiter(ARoot))),
+                          IncludeTrailingPathDelimiter(ARoot)) then
+    begin
+      ARelative:= Copy(IncludeTrailingPathDelimiter(Folder),
+                       Length(IncludeTrailingPathDelimiter(ARoot)) + 1, MaxInt);
+      ACurrent:= ExcludeTrailingPathDelimiter(IncludeTrailingPathDelimiter(ARoot));
+      for AName in ARelative.Split([PathDelim], TStringSplitOptions.ExcludeEmpty) do
+      begin
+        if not CheckDirectory(ACurrent, AName) then
+          Exit(False);
+        ACurrent:= ACurrent + PathDelim + AName;
+      end;
+      Exit(True);
+    end;
+  end;
+  Result:= True;
+end;
+
+procedure TFindThread.ExternalFileFound(const FileName: String);
+var
+  sr: TSearchRecEx;
+  AFolder: String;
+begin
+  if Terminated then Exit;
+
+  AFolder:= ExtractFileDir(FileName);
+  if not CheckParentDirectories(AFolder) then Exit;
+
+  FCurrentDir:= AFolder;
+  if FindFirstEx(FileName, 0, sr) = 0 then
+    DoFile(AFolder, sr);
+  FindCloseEx(sr);
 end;
 
 end.
