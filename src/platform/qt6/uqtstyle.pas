@@ -142,7 +142,7 @@ const
   ModernStyleSheet =
     'QPushButton {' +
     '  background: #FFFFFF; color: #1F3B73; border: 1px solid #D6E1F5;' +
-    '  border-radius: 10px; padding: 2px 14px; }' +
+    '  border-radius: 10px; padding: 3px 16px; }' +
     'QPushButton:hover { background: #F2F6FE; border-color: #B9CBEE; }' +
     'QPushButton:pressed { background: #E3ECFC; }' +
     'QPushButton:default { background: #E6EEFC; border: 2px solid #2D6CDF; }' +
@@ -150,13 +150,13 @@ const
     'QPushButton:disabled { color: #9AAACB; background: #F4F7FD; border-color: #E3EAF7; }' +
 
     'QToolButton { background: transparent; border: 1px solid transparent;' +
-    '  border-radius: 8px; padding: 3px; }' +
+    '  border-radius: 8px; padding: 4px; }' +
     'QToolButton:hover { background: #DCE7FA; }' +
     'QToolButton:pressed, QToolButton:checked { background: #CCDDF8; }' +
 
     'QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateTimeEdit {' +
     '  background: #F7F9FE; color: #1F3B73; border: 1px solid #DCE5F5;' +
-    '  border-radius: 10px; padding: 2px 8px;' +
+    '  border-radius: 10px; padding: 3px 10px;' +
     '  selection-background-color: #2D6CDF; selection-color: #FFFFFF; }' +
     'QLineEdit:hover, QComboBox:hover, QSpinBox:hover { border-color: #B9CBEE; }' +
     'QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {' +
@@ -164,17 +164,25 @@ const
     'QLineEdit:disabled, QComboBox:disabled { color: #9AAACB; }' +
     'QComboBox QAbstractItemView { background: #FFFFFF; border: 1px solid #DCE5F5;' +
     '  outline: 0px; selection-background-color: #E6EEFC; selection-color: #1F3B73; }' +
-    'QComboBox QAbstractItemView::item { padding: 4px 8px; border-radius: 6px; }' +
+    'QComboBox QAbstractItemView::item { padding: 5px 10px; border-radius: 6px; }' +
 
-    'QAbstractScrollArea, QPlainTextEdit, QTextEdit {' +
-    '  background: #FFFFFF; border: 1px solid #DCE5F5; border-radius: 10px; }' +
+    // Double Commander's own controls (file panels, toolbars) are scroll areas
+    // too. They get a smaller radius and only 1px of inner space, so their
+    // content keeps its size but stays inside the round corners
+    'QAbstractScrollArea {' +
+    '  background: #FFFFFF; border: 1px solid #DCE5F5; border-radius: 6px; padding: 1px; }' +
+    // Real lists and text boxes get a big radius. Inner space keeps the
+    // items, headers and scroll bars inside the round border
+    'QAbstractItemView, QPlainTextEdit, QTextEdit {' +
+    '  background: #FFFFFF; border: 1px solid #DCE5F5; border-radius: 10px; padding: 4px; }' +
+    'QAbstractScrollArea::corner { background: transparent; border: none; }' +
     'QAbstractItemView { selection-background-color: #E6EEFC; selection-color: #1F3B73;' +
     '  alternate-background-color: #F7F9FE; outline: 0px; }' +
-    'QAbstractItemView::item { padding: 2px; }' +
+    'QAbstractItemView::item { padding: 4px 6px; border-radius: 6px; }' +
     'QAbstractItemView::item:hover { background: #F2F6FE; }' +
     'QAbstractItemView::item:selected { background: #E6EEFC; color: #1F3B73; }' +
 
-    'QCheckBox, QRadioButton { spacing: 8px; }' +
+    'QCheckBox, QRadioButton { spacing: 8px; padding: 2px 0px; }' +
     'QCheckBox::indicator, QRadioButton::indicator {' +
     '  width: 16px; height: 16px; border: 1px solid #B9CBEE; background: #FFFFFF; }' +
     'QCheckBox::indicator { border-radius: 5px; }' +
@@ -189,13 +197,14 @@ const
     '  border-radius: 12px; top: -1px; }' +
     'QTabBar::tab { background: transparent; color: #5B73A3; border: none;' +
     '  border-top-left-radius: 10px; border-top-right-radius: 10px;' +
-    '  padding: 6px 14px; margin-right: 2px; }' +
+    '  padding: 7px 16px; margin-right: 4px; }' +
     'QTabBar::tab:hover { background: #E6EEFC; color: #1F3B73; }' +
     'QTabBar::tab:selected { background: #FFFFFF; color: #2D6CDF;' +
     '  border-bottom: 3px solid #2D6CDF; }' +
 
-    'QScrollBar:vertical { width: 12px; background: transparent; margin: 2px; }' +
-    'QScrollBar:horizontal { height: 12px; background: transparent; margin: 2px; }' +
+    // Keep scroll bars away from the round corners
+    'QScrollBar:vertical { width: 12px; background: transparent; margin: 5px 2px 5px 2px; }' +
+    'QScrollBar:horizontal { height: 12px; background: transparent; margin: 2px 5px 2px 5px; }' +
     'QScrollBar::handle { background: #C9D6EE; border-radius: 4px; }' +
     'QScrollBar::handle:vertical { min-height: 24px; }' +
     'QScrollBar::handle:horizontal { min-width: 24px; }' +
@@ -207,7 +216,7 @@ const
     'QMenuBar::item { padding: 4px 10px; background: transparent; border-radius: 8px; }' +
     'QMenuBar::item:selected { background: #DCE7FA; }' +
     'QMenu { background: #FFFFFF; border: 1px solid #DCE5F5; padding: 4px; }' +
-    'QMenu::item { padding: 5px 24px 5px 26px; border-radius: 8px; }' +
+    'QMenu::item { padding: 6px 28px 6px 28px; border-radius: 8px; }' +
     'QMenu::item:selected { background: #E6EEFC; color: #1F3B73; }' +
     'QMenu::item:disabled { color: #9AAACB; }' +
     'QMenu::separator { height: 1px; background: #E3EAF7; margin: 4px 8px; }' +
@@ -217,11 +226,13 @@ const
     'QProgressBar::chunk { background: #2D6CDF; border-radius: 8px; }' +
 
     'QGroupBox { background: #FFFFFF; border: 1px solid #DCE5F5; border-radius: 12px;' +
-    '  margin-top: 1.4em; padding: 8px 6px 6px 6px; }' +
+    '  margin-top: 1.4em; padding: 12px 10px 10px 10px; }' +
     'QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0px 4px;' +
     '  color: #2D6CDF; font-weight: bold; }' +
 
     'QHeaderView { background: transparent; border: none; }' +
+    'QHeaderView::section:first { border-top-left-radius: 8px; }' +
+    'QHeaderView::section:last { border-top-right-radius: 8px; }' +
     'QHeaderView::section { background: #F4F7FD; color: #5B73A3; padding: 4px 8px;' +
     '  border: none; border-right: 1px solid #E3EAF7; border-bottom: 1px solid #E3EAF7; }' +
 
