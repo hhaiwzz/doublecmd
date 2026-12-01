@@ -47,7 +47,7 @@ procedure ApplyInterfaceStyle(AStyle: Integer);
 implementation
 
 uses
-  SysUtils, qt6;
+  SysUtils, qt6, KASStyle;
 
 // Pastel colors used by the modern style
 //   #EEF3FB  window (light blue-gray)    #FFFFFF  cards, buttons, lists
@@ -171,6 +171,8 @@ const
     // content keeps its size but stays inside the round corners
     'QAbstractScrollArea {' +
     '  background: #FFFFFF; border: 1px solid #DCE5F5; border-radius: 6px; padding: 1px; }' +
+    // Controls that asked for no frame keep no frame (panels, our own buttons)
+    'QAbstractScrollArea[frameShape="NoFrame"] { border: none; padding: 0px; background: transparent; }' +
     // Real lists and text boxes get a big radius. Inner space keeps the
     // items, headers and scroll bars inside the round border
     'QAbstractItemView, QPlainTextEdit, QTextEdit {' +
@@ -447,6 +449,9 @@ begin
     else
       AStyle:= isDefault;
   end;
+  // Controls that Double Commander draws itself (file panels, trees,
+  // small buttons) follow the round look too
+  gRoundedStyle:= (AStyle = isModern);
   FCurrentStyle:= AStyle;
 end;
 

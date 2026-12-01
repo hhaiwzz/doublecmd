@@ -27,7 +27,7 @@ interface
 
 uses
   Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, ExtCtrls,
-  Buttons, Themes, Types, ImgList, LMessages;
+  Buttons, Themes, Types, ImgList, LMessages, KASStyle;
 
 type
 
@@ -221,8 +221,24 @@ var
 begin
   PaintRect:= ClientRect;
   Details:= GetDrawDetails;
-  ThemeServices.DrawElement(Canvas.Handle, Details, PaintRect);
-  PaintRect := ThemeServices.ContentRect(Canvas.Handle, Details, PaintRect);
+  if gRoundedStyle then
+  begin
+    // Flat round button, used by the "Modern" interface style
+    if not IsEnabled then
+      DrawRoundedButton(Canvas, PaintRect, gRoundedButtonColor, gRoundedButtonHotColor, Color)
+    else if FState = bsDown then
+      DrawRoundedButton(Canvas, PaintRect, gRoundedButtonDownColor, gRoundedBorderColor, Color)
+    else if FState = bsHot then
+      DrawRoundedButton(Canvas, PaintRect, gRoundedButtonHotColor, gRoundedBorderColor, Color)
+    else begin
+      DrawRoundedButton(Canvas, PaintRect, gRoundedButtonColor, gRoundedBorderColor, Color);
+    end;
+    InflateRect(PaintRect, -2, -2);
+  end
+  else begin
+    ThemeServices.DrawElement(Canvas.Handle, Details, PaintRect);
+    PaintRect := ThemeServices.ContentRect(Canvas.Handle, Details, PaintRect);
+  end;
 
   if FShowCaption and (Caption <> EmptyStr) then
   begin

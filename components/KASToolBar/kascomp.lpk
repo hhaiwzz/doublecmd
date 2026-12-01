@@ -27,7 +27,7 @@
     <License Value="GNU GPL 2
 "/>
     <Version Major="1" Minor="10"/>
-    <Files Count="12">
+    <Files Count="13">
       <Item1>
         <Filename Value="kastoolbar.pas"/>
         <HasRegisterProc Value="True"/>
@@ -87,6 +87,10 @@
         <HasRegisterProc Value="True"/>
         <UnitName Value="kascontrols"/>
       </Item12>
+      <Item13>
+        <Filename Value="kasstyle.pas"/>
+        <UnitName Value="KASStyle"/>
+      </Item13>
     </Files>
     <CompatibilityMode Value="True"/>
     <RequiredPkgs Count="3">

@@ -110,7 +110,7 @@ implementation
 
 uses
   HelpIntfs, LCLProc, LCLVersion, LazUTF8, LResources, Menus, Translations, Graphics,
-  DCStrUtils, uTranslator, uLng, uGlobsPaths, fMain;
+  DCStrUtils, uTranslator, uLng, uGlobsPaths, fMain, KASStyle;
 
 var
   LastOpenedEditor: TOptionsEditorClass = nil;
@@ -213,6 +213,8 @@ begin
   // Initialize property storage
   InitPropStorage(Self);
   TreeFilterEdit.Visible:= (OptionsSearchCache.Count > 0);
+  // Round selection bar when the interface style asks for it
+  tvTreeView.OnAdvancedCustomDrawItem:= @TRoundedTreeView.DrawItem;
 {$IFDEF DARWIN}
   self.BorderIcons:= self.BorderIcons - [biMinimize];
 {$ENDIF}
