@@ -839,7 +839,7 @@ resourcestring
   rsDarkMode = 'Dark mode';
   rsDarkModeOptions = 'Auto;Enabled;Disabled';
   rsInterfaceStyle = 'Interface style';
-  rsInterfaceStyleOptions = 'Default;Pixel';
+  rsInterfaceStyleOptions = 'Default;Pixel;Modern';
   //-------------------------------
   rsDriveFreeSpaceIndicator = 'Drive Free Space Indicator';
   //-------------------------------

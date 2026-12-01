@@ -503,7 +503,7 @@ inherited frmOptionsColors: TfrmOptionsColors
       object rgInterfaceStyle: TRadioGroup
         AnchorSideRight.Side = asrBottom
         Left = 0
-        Height = 57
+        Height = 76
         Top = 6
         Width = 567
         Anchors = [akTop, akLeft, akRight]
@@ -517,12 +517,13 @@ inherited frmOptionsColors: TfrmOptionsColors
         ChildSizing.ShrinkVertical = crsScaleChilds
         ChildSizing.Layout = cclLeftToRightThenTopToBottom
         ChildSizing.ControlsPerLine = 1
-        ClientHeight = 37
+        ClientHeight = 56
         ClientWidth = 563
         ItemIndex = 0
         Items.Strings = (
           'Default'
           'Pixel'
+          'Modern'
         )
         TabOrder = 0
       end
