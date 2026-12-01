@@ -28,7 +28,7 @@ interface
 
 uses
   Classes, SysUtils, StdCtrls, Spin, ExtCtrls, KASComboBox, DividerBevel,
-  fOptionsFrame;
+  EditBtn, fOptionsFrame;
 
 type
 
@@ -40,12 +40,20 @@ type
     cbShowMenuBarInFindFiles: TCheckBox;
     cbPartialNameSearch: TCheckBox;
     cbSearchDefaultTemplate: TComboBoxAutoWidth;
+    cbSearchWithExternalTools: TCheckBox;
+    dbExternalTools: TDividerBevel;
     dbTextSearch: TDividerBevel;
+    fneSearchFdPath: TFileNameEdit;
+    fneSearchRipgrepPath: TFileNameEdit;
+    lblExternalToolsHint: TLabel;
+    lblSearchFdPath: TLabel;
+    lblSearchRipgrepPath: TLabel;
     gbFileSearch: TGroupBox;
     lblNewSearchFilters: TLabel;
     lblSearchDefaultTemplate: TLabel;
     rbUseMmapInSearch: TRadioButton;
     rbUseStreamInSearch: TRadioButton;
+    procedure cbSearchWithExternalToolsChange(Sender: TObject);
   private
     FLoading: Boolean;
     procedure FillTemplatesList(ListItems: TStrings);
@@ -84,6 +92,12 @@ begin
   ParseLineToList(rsNewSearchClearFilterOptions, cbNewSearchFilters.Items);
 end;
 
+procedure TfrmOptionsFileSearch.cbSearchWithExternalToolsChange(Sender: TObject);
+begin
+  fneSearchFdPath.Enabled      := cbSearchWithExternalTools.Checked;
+  fneSearchRipgrepPath.Enabled := cbSearchWithExternalTools.Checked;
+end;
+
 procedure TfrmOptionsFileSearch.FillTemplatesList(ListItems: TStrings);
 begin
   gSearchTemplateList.LoadToStringList(ListItems);
@@ -99,6 +113,10 @@ begin
   cbInitiallyClearFileMask.Checked := gInitiallyClearFileMask;
   cbNewSearchFilters.ItemIndex     := integer(gNewSearchClearFiltersAction);
   cbShowMenuBarInFindFiles.Checked := gShowMenuBarInFindFiles;
+  cbSearchWithExternalTools.Checked := gSearchWithExternalTools;
+  fneSearchFdPath.FileName         := gSearchFdPath;
+  fneSearchRipgrepPath.FileName    := gSearchRipgrepPath;
+  cbSearchWithExternalToolsChange(cbSearchWithExternalTools);
 
   cbSearchDefaultTemplate.ItemIndex   := cbSearchDefaultTemplate.Items.IndexOf(gSearchDefaultTemplate);
   if cbSearchDefaultTemplate.ItemIndex < 0 then cbSearchDefaultTemplate.ItemIndex := 0;
@@ -115,6 +133,9 @@ begin
   gInitiallyClearFileMask := cbInitiallyClearFileMask.Checked;
   gNewSearchClearFiltersAction := TFiltersOnNewSearch(cbNewSearchFilters.ItemIndex);
   gShowMenuBarInFindFiles := cbShowMenuBarInFindFiles.Checked;
+  gSearchWithExternalTools := cbSearchWithExternalTools.Checked;
+  gSearchFdPath           := Trim(fneSearchFdPath.FileName);
+  gSearchRipgrepPath      := Trim(fneSearchRipgrepPath.FileName);
 
   if cbSearchDefaultTemplate.ItemIndex > 0 then
     gSearchDefaultTemplate:= cbSearchDefaultTemplate.Text

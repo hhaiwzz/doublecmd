@@ -149,5 +149,114 @@ inherited frmOptionsFileSearch: TfrmOptionsFileSearch
       TabOrder = 6
       TabStop = True
     end
+    object dbExternalTools: TDividerBevel
+      AnchorSideLeft.Control = gbFileSearch
+      AnchorSideTop.Control = rbUseStreamInSearch
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = gbFileSearch
+      AnchorSideRight.Side = asrBottom
+      Left = 10
+      Height = 15
+      Top = 202
+      Width = 698
+      BorderSpacing.Top = 6
+      Caption = 'Fast external tools'
+      Anchors = [akTop, akLeft, akRight]
+    end
+    object cbSearchWithExternalTools: TCheckBox
+      AnchorSideLeft.Control = gbFileSearch
+      AnchorSideTop.Control = dbExternalTools
+      AnchorSideTop.Side = asrBottom
+      Left = 10
+      Height = 19
+      Top = 221
+      Width = 400
+      Caption = 'Use fd and ripgrep (rg) when they are installed'
+      OnChange = cbSearchWithExternalToolsChange
+      TabOrder = 7
+    end
+    object lblSearchFdPath: TLabel
+      AnchorSideLeft.Control = gbFileSearch
+      AnchorSideTop.Control = fneSearchFdPath
+      AnchorSideTop.Side = asrCenter
+      Left = 10
+      Height = 15
+      Top = 250
+      Width = 40
+      Caption = 'fd:'
+      FocusControl = fneSearchFdPath
+      ParentColor = False
+    end
+    object fneSearchFdPath: TFileNameEdit
+      AnchorSideLeft.Control = lblSearchRipgrepPath
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = cbSearchWithExternalTools
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = gbFileSearch
+      AnchorSideRight.Side = asrBottom
+      Left = 80
+      Height = 23
+      Top = 246
+      Width = 628
+      FilterIndex = 0
+      HideDirectories = False
+      ButtonWidth = 23
+      NumGlyphs = 1
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 6
+      BorderSpacing.Top = 4
+      MaxLength = 0
+      TabOrder = 8
+    end
+    object lblSearchRipgrepPath: TLabel
+      AnchorSideLeft.Control = gbFileSearch
+      AnchorSideTop.Control = fneSearchRipgrepPath
+      AnchorSideTop.Side = asrCenter
+      Left = 10
+      Height = 15
+      Top = 277
+      Width = 64
+      Caption = 'ripgrep:'
+      FocusControl = fneSearchRipgrepPath
+      ParentColor = False
+    end
+    object fneSearchRipgrepPath: TFileNameEdit
+      AnchorSideLeft.Control = lblSearchRipgrepPath
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = fneSearchFdPath
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = gbFileSearch
+      AnchorSideRight.Side = asrBottom
+      Left = 80
+      Height = 23
+      Top = 273
+      Width = 628
+      FilterIndex = 0
+      HideDirectories = False
+      ButtonWidth = 23
+      NumGlyphs = 1
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 6
+      BorderSpacing.Top = 4
+      MaxLength = 0
+      TabOrder = 9
+    end
+    object lblExternalToolsHint: TLabel
+      AnchorSideLeft.Control = gbFileSearch
+      AnchorSideTop.Control = fneSearchRipgrepPath
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = gbFileSearch
+      AnchorSideRight.Side = asrBottom
+      Left = 10
+      Height = 15
+      Top = 300
+      Width = 698
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Top = 4
+      BorderSpacing.Bottom = 6
+      Caption = 'Empty path = look in PATH. Without the tools, the built-in search is used.'
+      ParentColor = False
+      WordWrap = True
+    end
   end
 end
