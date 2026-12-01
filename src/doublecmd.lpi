@@ -167,6 +167,11 @@ end;
 
 if (LCLWidgetType = &apos;qt6&apos;) and (TargetOS &lt;> &apos;darwin&apos;) then
 begin
+  UnitPath += &apos;platform/qt6;&apos;;
+end;
+
+if (LCLWidgetType = &apos;qt6&apos;) and (SrcOS = &apos;unix&apos;) and (TargetOS &lt;> &apos;darwin&apos;) then
+begin
   UnitPath += &apos;platform/$(SrcOS)/qt6;platform/$(SrcOS)/wayland;&apos;;
 end;
 
@@ -236,6 +241,17 @@ end;"/>
           <Conditionals Value="if (Laz_FullVersion >= 4990000) then
 begin
   CustomOptions += &apos;-dLCL_VER_499&apos;;
+end;
+
+if LCLWidgetType &lt;> GetIDEValue(&apos;LCLWidgetType&apos;) then
+begin
+  UnitPath += &apos;$(FallbackOutputRoot)/LazControls/lib/$(TargetCPU)-$(TargetOS)/$(LCLWidgetType);&apos;;
+  UnitPath += &apos;$(FallbackOutputRoot)/SynEdit/units/$(TargetCPU)-$(TargetOS)/$(LCLWidgetType);&apos;;
+end;
+
+if (LCLWidgetType = &apos;qt6&apos;) then
+begin
+  UnitPath += &apos;platform/qt6;&apos;;
 end;"/>
           <Parsing>
             <SyntaxOptions>
@@ -2262,6 +2278,11 @@ if TargetOS = &apos;darwin&apos; then begin
 end;
 
 if (LCLWidgetType = &apos;qt6&apos;) and (TargetOS &lt;> &apos;darwin&apos;) then
+begin
+  UnitPath += &apos;platform/qt6;&apos;;
+end;
+
+if (LCLWidgetType = &apos;qt6&apos;) and (SrcOS = &apos;unix&apos;) and (TargetOS &lt;> &apos;darwin&apos;) then
 begin
   UnitPath += &apos;platform/$(SrcOS)/qt6;platform/$(SrcOS)/wayland;&apos;;
 end;

@@ -98,6 +98,23 @@ jobs:
     - name: Restore timestamps
       uses: chetan/git-restore-mtime-action@v2
 
+    # The 64-bit Windows build uses the Qt6 widgetset
+    - name: Install Qt6
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.8.3'
+        arch: 'win64_msvc2022_64'
+        cache: true
+
+    - name: Set up Visual Studio build tools
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+
+    - name: Build Qt6Pas.dll
+      shell: cmd
+      run: install\windows\qt6\build-qt6pas.bat
+
     - name: Build packages
       run: ./.github/scripts/create_snapshot.bat
 

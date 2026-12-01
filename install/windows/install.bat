@@ -47,6 +47,8 @@ copy *.dll                          %DC_INSTALL_DIR%\
 copy winpty-agent.exe               %DC_INSTALL_DIR%\
 rem Copy manifest
 copy install\windows\doublecmd.visualelementsmanifest.xml %DC_INSTALL_DIR%\
+rem Copy Qt6 libraries and plugins (Qt6 widgetset only)
+if "%LCL_PLATFORM%" == "qt6" call install\windows\qt6\deploy.bat %DC_INSTALL_DIR%
 
 rem copy plugins
 rem WCX

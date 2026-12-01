@@ -31,14 +31,18 @@ del /Q windows.7z
 popd
 
 rem Set processor architecture
+rem Qt6 has no 32-bit Windows version, so the 32-bit build keeps the Win32 widgetset
 set CPU_TARGET=i386
 set OS_TARGET=win32
+set LCL_PLATFORM=
 
 call :doublecmd
 
 rem Set processor architecture
+rem The 64-bit build uses the Qt6 widgetset
 set CPU_TARGET=x86_64
 set OS_TARGET=win64
+set LCL_PLATFORM=qt6
 
 call :doublecmd
 

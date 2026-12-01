@@ -70,11 +70,13 @@ type
     pgDriveFreeInd: TPage;
     pbxFakeDrive: TPaintBox;
     pgDarkMode: TPage;
+    pgInterfaceStyle: TPage;
     pgDiffer: TPage;
     pgLog: TPage;
     pgSyncDirs: TPage;
     pgViewer: TPage;
     rgDarkMode: TRadioGroup;
+    rgInterfaceStyle: TRadioGroup;
     procedure cbbUseGradientIndChange(Sender: TObject);
     procedure cbIndColorChange(Sender: TObject);
     procedure cmbGroupChange(Sender: TObject);
@@ -83,6 +85,10 @@ type
 {$IF DEFINED(DARKWIN)}
   private
     FAppMode: Integer;
+{$ENDIF}
+{$IF DEFINED(LCLQT6)}
+  private
+    FInterfaceStyle: Integer;
 {$ENDIF}
   protected
     procedure Init; override;
@@ -109,13 +115,30 @@ uses
   , uDarwinApplication
   {$ENDIF}
 {$ENDIF}
+{$IF DEFINED(LCLQT6)}
+  {$IF not DEFINED(DARKWIN)}
+  , DCStrUtils, uEarlyConfig
+  {$ENDIF}
+  , uQtStyle
+{$ENDIF}
   ;
 
 { TfrmOptionsColors }
 
 procedure TfrmOptionsColors.cmbGroupChange(Sender: TObject);
+var
+  APage: TObject;
 begin
-  nbColors.PageIndex:= cmbGroup.ItemIndex;
+  APage:= nil;
+  if cmbGroup.ItemIndex >= 0 then
+    APage:= cmbGroup.Items.Objects[cmbGroup.ItemIndex];
+  // Some groups are not shown on every platform, so a group
+  // can point to its page directly instead of by position
+  if Assigned(APage) then
+    nbColors.PageIndex:= nbColors.IndexOf(APage as TPage)
+  else begin
+    nbColors.PageIndex:= cmbGroup.ItemIndex;
+  end;
 end;
 
 procedure TfrmOptionsColors.pbxFakeDriveClick(Sender: TObject);
@@ -162,17 +185,29 @@ begin
   cmbGroup.ItemIndex:= 0;
 {$IF DEFINED(DARKWIN)}
   FAppMode:= gAppMode;
-  {$IFDEF LCLWIN32}if g_darkModeSupported then{$ENDIF}
+  {$IFDEF MSWINDOWS}if g_darkModeSupported then{$ENDIF}
   begin
     ParseLineToList(rsDarkModeOptions, rgDarkMode.Items);
-    cmbGroup.ItemIndex:= cmbGroup.Items.Add(rsDarkMode);
-    nbColors.PageIndex:= cmbGroup.ItemIndex;
+    cmbGroup.ItemIndex:= cmbGroup.Items.AddObject(rsDarkMode, pgDarkMode);
+    nbColors.PageIndex:= nbColors.IndexOf(pgDarkMode);
   end;
+{$ENDIF}
+{$IF DEFINED(LCLQT6)}
+  FInterfaceStyle:= gInterfaceStyle;
+  ParseLineToList(rsInterfaceStyleOptions, rgInterfaceStyle.Items);
+  cmbGroup.Items.AddObject(rsInterfaceStyle, pgInterfaceStyle);
 {$ENDIF}
 end;
 
 procedure TfrmOptionsColors.Load;
 begin
+{$IF DEFINED(LCLQT6)}
+  if (FInterfaceStyle >= 0) and (FInterfaceStyle < rgInterfaceStyle.Items.Count) then
+    rgInterfaceStyle.ItemIndex:= FInterfaceStyle
+  else begin
+    rgInterfaceStyle.ItemIndex:= isDefault;
+  end;
+{$ENDIF}
 {$IF DEFINED(DARKWIN)}
   case FAppMode of
     1: rgDarkMode.ItemIndex:= 0;
@@ -277,6 +312,18 @@ begin
     {$ELSE}
     TDarwinApplicationUtil.setTheme( gAppMode );
     {$ENDIF}
+    SaveEarlyConfig;
+  except
+    on E: Exception do MessageDlg(E.Message, mtError, [mbOK], 0);
+  end;
+{$ENDIF}
+{$IF DEFINED(LCLQT6)}
+  if rgInterfaceStyle.ItemIndex <> FInterfaceStyle then
+  try
+    FInterfaceStyle:= rgInterfaceStyle.ItemIndex;
+    gInterfaceStyle:= FInterfaceStyle;
+    // The new look is used right away, no restart needed
+    ApplyInterfaceStyle(gInterfaceStyle);
     SaveEarlyConfig;
   except
     on E: Exception do MessageDlg(E.Message, mtError, [mbOK], 0);

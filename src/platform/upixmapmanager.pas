@@ -42,8 +42,9 @@ uses
   LCLVersion, uVectorImage, uMultiArc, uFileSource, WfxPlugin, uDCIconTheme
   {$IF DEFINED(MSWINDOWS)}
   , ShlObj
-  {$ELSEIF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
-  , fgl
+    {$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
+    , fgl
+    {$ENDIF}
   {$ELSEIF DEFINED(UNIX)}
   , DCFileAttributes
     {$IF DEFINED(DARWIN)}
@@ -131,7 +132,7 @@ type
     }
     FThemePixmapsFileNames: TStringHashListUtf8;
     FDCIconTheme: TDCIconTheme;
-    {$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+    {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
     type
       TPtrIntMap = specialize TFPGMap<PtrInt, PtrInt>;
     var
@@ -187,7 +188,7 @@ type
     }
     function GetPluginIcon(const AIconName: String; ADefaultIcon: PtrInt): PtrInt;
 
-  {$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
     function CheckAddSystemIcon(ASystemIndex: PtrInt): PtrInt;
   {$ENDIF}
 
@@ -1322,7 +1323,7 @@ begin
           Result:= ADefaultIcon
         else begin
           Result:= ImageList_AddIcon(FSysImgList, phIcon) + SystemIconIndexStart;
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
           Result:= CheckAddSystemIcon(Result);
 {$ENDIF}
         end;
@@ -1400,7 +1401,7 @@ begin
 end;
 {$ENDIF}
 
-{$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
 function TPixMapManager.CheckAddSystemIcon(ASystemIndex: PtrInt): PtrInt;
 var
   AIcon: HICON;
@@ -1435,7 +1436,7 @@ begin
                      0, {%H-}FileInfo, SizeOf(FileInfo), uFlags) <> 0) then
   begin
     Result := FileInfo.iIcon + SystemIconIndexStart;
-    {$IF DEFINED(LCLQT5)}
+    {$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
     FPixmapsLock.Acquire;
     try
       Result := CheckAddSystemIcon(Result);
@@ -1489,7 +1490,7 @@ begin
     Result := -1
   else begin
     Result := FileInfo.iIcon + SystemIconIndexStart;
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
     Result := CheckAddSystemIcon(Result);
 {$ENDIF}
   end;
@@ -1507,7 +1508,7 @@ begin
     Result := -1
   else begin
     Result := FileInfo.iIcon + SystemIconIndexStart;
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
     Result := CheckAddSystemIcon(Result);
 {$ENDIF}
   end;
@@ -1521,7 +1522,7 @@ begin
     Result:= -1
   else begin
     Result:= psii.iSysImageIndex + SystemIconIndexStart;
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
     Result := CheckAddSystemIcon(Result);
 {$ENDIF}
   end;
@@ -1578,7 +1579,7 @@ begin
   FOneDrivePath := TStringList.Create;
   {$ENDIF}
 
-  {$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
   FSystemIndexList:= TPtrIntMap.Create;
   FSystemIndexList.Sorted:= True;
   {$ENDIF}
@@ -1633,7 +1634,7 @@ begin
   FreeAndNil(FExtToMimeIconName);
   {$ENDIF}
 
-  {$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
   FSystemIndexList.Free;
   {$ENDIF}
 
@@ -1990,7 +1991,7 @@ begin
           DestroyIcon(hicn);
         end;
       end;
-      {$ELSEIF DEFINED(LCLQT5)}
+      {$ELSEIF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
       hicn:= ImageList_GetIcon(FSysImgList, iIndex - SystemIconIndexStart, ILD_NORMAL);
       try
         Bitmap:= BitmapCreateFromHICON(hicn);
@@ -2412,7 +2413,7 @@ begin
     begin
       Result := FileInfo.iIcon + SystemIconIndexStart;
 
-{$IF DEFINED(LCLQT5)}
+{$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
       FPixmapsLock.Acquire;
       try
         Result := CheckAddSystemIcon(Result);

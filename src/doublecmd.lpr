@@ -7,7 +7,7 @@ program doublecmd;
 uses
   {$IFDEF MSWINDOWS}
   uElevation,
-  {$IFDEF LCLQT5}
+  {$IF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
   uDarkStyle,
   {$ENDIF}
   {$ENDIF}
@@ -49,8 +49,11 @@ uses
   uWin32WidgetSetDark,
   {$ENDIF}
   {$IFDEF LCLQT6}
+  {$IFDEF UNIX}
   uQtWSControls,
+  {$ENDIF}
   uQtWSMenus,
+  uQtStyle,
   {$IFNDEF LCL_VER_499}
   uQtWSButtons,
   {$ENDIF}
@@ -166,8 +169,13 @@ begin
   // which is called by Application.Initialize.
   uKeyboard.InitializeKeyboard;
 
-{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(DARKWIN))}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6) or DEFINED(DARKWIN))}
   ApplyDarkStyle;
+{$ENDIF}
+
+{$IF DEFINED(LCLQT6)}
+  // Optional look chosen by the user (Options > Colors > Interface style)
+  ApplyInterfaceStyle(gInterfaceStyle);
 {$ENDIF}
 
 {$IF DEFINED(darwin)}

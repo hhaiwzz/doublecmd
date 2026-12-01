@@ -57,7 +57,7 @@ uses
   {$IFDEF LCLCOCOA}
   , CocoaAll
   {$ENDIF}
-  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(DARKWIN))}
+  {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6) or DEFINED(DARKWIN))}
   , uDarkStyle
   {$ENDIF}
   ;
@@ -235,7 +235,7 @@ end;
 
 procedure TWlxModule.WlxPrepareContainer(var {%H-}ParentWin: HWND);
 begin
-{$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
   ParentWin := HWND(QWidget_winId(TQtWidget(ParentWin).GetContainerWidget));
   if QuickView then
     ParentWin := Windows.GetAncestor(ParentWin, GA_PARENT)
@@ -370,7 +370,7 @@ function TWlxModule.CallListLoad(ParentWin: HWND; FileToLoad: String; ShowFlags:
 begin
   WlxPrepareContainer(ParentWin);
 
-{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(DARKWIN))}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6) or DEFINED(DARKWIN))}
   if g_darkModeEnabled then
   begin
     ShowFlags:= ShowFlags or lcp_darkmode;
@@ -398,7 +398,7 @@ begin
   end;
 {$ENDIF}
 
-{$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
   if FPluginWindow <> 0 then begin
     SetWindowLongPtr(FPluginWindow, GWL_HWNDPARENT, ParentWin);
   end;
@@ -411,7 +411,7 @@ function TWlxModule.CallListLoadNext(ParentWin: HWND; FileToLoad: String; ShowFl
 begin
   WlxPrepareContainer(ParentWin);
 
-{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(DARKWIN))}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6) or DEFINED(DARKWIN))}
   if g_darkModeEnabled then
   begin
     ShowFlags:= ShowFlags or lcp_darkmode;
@@ -523,7 +523,7 @@ begin
   //ToDo: Implement for other widgetsets
   with aRect do
   begin
-    {$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+    {$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
     if not QuickView then begin
       OffsetRect(aRect, 0, GetSystemMetrics(SM_CYMENU));
     end;

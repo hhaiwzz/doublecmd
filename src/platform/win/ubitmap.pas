@@ -31,12 +31,12 @@ implementation
 
 uses
   FPImage, GraphType, Forms, IntfGraphics
-{$IF DEFINED(LCLQT5) OR (LCL_FULLVERSION >= 3000000)}
+{$IF DEFINED(LCLQT5) OR DEFINED(LCLQT6) OR (LCL_FULLVERSION >= 3000000)}
   , SysUtils, LCLProc
 {$ENDIF}
   ;
 
-{$IF DEFINED(LCLQT5) OR (LCL_FULLVERSION >= 3000000)}
+{$IF DEFINED(LCLQT5) OR DEFINED(LCLQT6) OR (LCL_FULLVERSION >= 3000000)}
 
 procedure FillRawImageDescriptionColors(var ADesc: TRawImageDescription);
 begin

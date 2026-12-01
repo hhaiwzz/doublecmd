@@ -141,10 +141,12 @@ uses
   , Clipbrd, JwaDbt, uThumbnailProvider, uShellFolder
   , uRecycleBinFileSource, uWslFileSource, uDCReadHEIF, uDCReadJXL
   , uDCReadWIC, uShellFileSource, uPixMapManager
-    {$IF DEFINED(DARKWIN)}
-    , uDarkStyle
-    {$ELSEIF DEFINED(LCLQT5)}
+    {$IF DEFINED(LCLQT5)}
     , qt5, qtwidgets, uDarkStyle
+    {$ELSEIF DEFINED(LCLQT6)}
+    , qt6, qtwidgets, uDarkStyle
+    {$ELSEIF DEFINED(DARKWIN)}
+    , uDarkStyle
     {$ENDIF}
   {$ENDIF}
   {$IF DEFINED(DARWIN)}
@@ -432,7 +434,7 @@ begin
       CustomFormsZOrdered[I].BringToFront;
   end;
 end;
-{$ELSEIF DEFINED(LCLQT5)}
+{$ELSEIF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
 procedure ScreenFormEvent(Self, Sender: TObject; Form: TCustomForm);
 var
   Handle: HWND;
@@ -558,7 +560,7 @@ begin
   // Disable application button on taskbar
   with Widgetset do
   SetWindowLong(AppHandle, GWL_EXSTYLE, GetWindowLong(AppHandle, GWL_EXSTYLE) or WS_EX_TOOLWINDOW);
-{$ELSEIF DEFINED(LCLQT5)}
+{$ELSEIF DEFINED(LCLQT5) or DEFINED(LCLQT6)}
   if g_darkModeEnabled then
   begin
     Handler.Data:= MainForm;
@@ -964,7 +966,7 @@ begin
 end;
 
 function GetControlHandle(AWindow: TWinControl): HWND;
-{$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
 begin
   Result:= HWND(QWidget_winId(TQtWidget(AWindow.Handle).GetContainerWidget));
 end;
@@ -975,7 +977,7 @@ end;
 {$ENDIF}
 
 function GetWindowHandle(AWindow: TWinControl): HWND;
-{$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
 begin
   Result:= Windows.GetAncestor(HWND(QWidget_winId(TQtWidget(AWindow.Handle).GetContainerWidget)), GA_ROOT);
 end;
@@ -986,7 +988,7 @@ end;
 {$ENDIF}
 
 function GetWindowHandle(AHandle: HWND): HWND;
-{$IF DEFINED(MSWINDOWS) and DEFINED(LCLQT5)}
+{$IF DEFINED(MSWINDOWS) and (DEFINED(LCLQT5) or DEFINED(LCLQT6))}
 begin
   Result:= Windows.GetAncestor(HWND(QWidget_winId(TQtWidget(AHandle).GetContainerWidget)), GA_ROOT);
 end;
