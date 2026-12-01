@@ -98,18 +98,19 @@ jobs:
     - name: Restore timestamps
       uses: chetan/git-restore-mtime-action@v2
 
-    # The 64-bit Windows build uses the Qt6 widgetset
+    # The 64-bit Windows build uses the Qt6 widgetset.
+    # Qt6Pas (the Pascal bindings) is made for MinGW, so use the MinGW build of Qt.
     - name: Install Qt6
       uses: jurplel/install-qt-action@v4
       with:
         version: '6.8.3'
-        arch: 'win64_msvc2022_64'
+        arch: 'win64_mingw'
+        tools: 'tools_mingw1310'
         cache: true
 
-    - name: Set up Visual Studio build tools
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: x64
+    - name: Add MinGW to PATH
+      shell: bash
+      run: echo "$IQTA_TOOLS/mingw1310_64/bin" >> "$GITHUB_PATH"
 
     - name: Build Qt6Pas.dll
       shell: cmd

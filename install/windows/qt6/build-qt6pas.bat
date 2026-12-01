@@ -3,16 +3,18 @@
 rem Build Qt6Pas6.dll: the Free Pascal bindings library for Qt6.
 rem Double Commander built with the Qt6 widgetset needs it next to doublecmd.exe.
 rem
-rem Run it from a "x64 Native Tools Command Prompt" (Visual Studio build tools).
+rem Qt6Pas is made for the MinGW compiler, so use the MinGW build of Qt
+rem and have MinGW (g++, mingw32-make) in PATH, for example
+rem C:\Qt\Tools\mingw1310_64\bin.
 rem Needs:
-rem   QT6_DIR      - Qt6 folder, for example C:\Qt\6.8.3\msvc2022_64
+rem   QT6_DIR      - Qt6 folder, for example C:\Qt\6.8.3\mingw_64
 rem   LAZARUS_HOME - Lazarus folder (found from lazbuild.exe if not set)
 rem Result:
 rem   install\windows\lib\x86_64\Qt6Pas6.dll
 
 if "%QT6_DIR%" == "" set QT6_DIR=%QT_ROOT_DIR%
 if "%QT6_DIR%" == "" (
-  echo ERROR: Set QT6_DIR to the Qt6 folder, for example C:\Qt\6.8.3\msvc2022_64
+  echo ERROR: Set QT6_DIR to the Qt6 folder, for example C:\Qt\6.8.3\mingw_64
   exit /B 1
 )
 
@@ -35,7 +37,7 @@ mkdir "%QT6PAS_OUT%" 2> NUL
 
 pushd "%QT6PAS_TMP%"
 "%QT6_DIR%\bin\qmake.exe" "CONFIG+=release" "DESTDIR=%QT6PAS_OUT%" "%QT6PAS_SRC%\Qt6Pas.pro" || goto :error
-nmake || goto :error
+mingw32-make || goto :error
 popd
 
 rmdir /S /Q "%QT6PAS_TMP%"
